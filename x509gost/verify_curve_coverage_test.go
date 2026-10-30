@@ -7,6 +7,19 @@ import (
 	"github.com/tarantool/go-gostcrypto/x509gost"
 )
 
+// RFC 4357 §10.8 assigns distinct OIDs even when the curve parameters match.
+func TestCryptoProExchangeOIDs(t *testing.T) {
+	t.Parallel()
+
+	if got := x509gost.OIDParamCryptoProXchA.String(); got != "1.2.643.2.2.36.0" {
+		t.Errorf("CryptoPro-XchA OID = %s, want 1.2.643.2.2.36.0", got)
+	}
+
+	if got := x509gost.OIDParamCryptoProXchB.String(); got != "1.2.643.2.2.36.1" {
+		t.Errorf("CryptoPro-XchB OID = %s, want 1.2.643.2.2.36.1", got)
+	}
+}
+
 // TestCurveFromOID_FullSupportedSet asserts that every curve parameter OID
 // x509gost claims to support resolves through the shared internal/gost curve
 // resolver (which x509gost.Verify delegates to) and yields a curve of the
@@ -29,6 +42,8 @@ func TestCurveFromOID_FullSupportedSet(t *testing.T) {
 		{"CryptoPro-A", x509gost.OIDParamCryptoProA, coord256},
 		{"CryptoPro-B", x509gost.OIDParamCryptoProB, coord256},
 		{"CryptoPro-C", x509gost.OIDParamCryptoProC, coord256},
+		{"CryptoPro-XchA", x509gost.OIDParamCryptoProXchA, coord256},
+		{"CryptoPro-XchB", x509gost.OIDParamCryptoProXchB, coord256},
 		{"TC26-256-A", x509gost.OIDParamTC26_256A, coord256},
 		{"TC26-256-B", x509gost.OIDParamTC26_256B, coord256},
 		{"TC26-256-C", x509gost.OIDParamTC26_256C, coord256},

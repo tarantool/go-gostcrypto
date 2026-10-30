@@ -17,6 +17,13 @@ These are public certificates (no private keys) and contain no secrets. They
 are valid 2026-04-22 .. 2036-04-19; the verify test pins `CurrentTime` inside
 that window.
 
+## RFC 4491 certificate
+
+`rfc4491_2001.crt` is the self-signed GOST R 34.10-2001 certificate from
+[RFC 4491 §4.2](https://www.rfc-editor.org/rfc/rfc4491#section-4.2).
+`TestVerify_GOST_RFC4491` checks its CryptoPro-XchA OID and verifies its
+signature at a fixed date within its 2005–2015 validity period.
+
 ## Externally-signed GOST fixtures (independent wire-format anchor)
 
 The certs above carry GOST public keys but are **RSA-signed**, so they do not

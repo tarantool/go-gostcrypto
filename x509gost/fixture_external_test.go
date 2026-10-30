@@ -12,6 +12,34 @@ import (
 // GOST fixtures (2026-06-10 .. 2036-06-07; see testdata/certs/generate.sh).
 var fixtureValidTime = time.Date(2026, 6, 11, 12, 0, 0, 0, time.UTC)
 
+// RFC 4491 §4.2 uses the XchA OID, not the signing curve's CryptoPro-A OID.
+func TestVerify_GOST_RFC4491(t *testing.T) {
+	t.Parallel()
+
+	der := mustReadPEMCert(t, "testdata/certs/rfc4491_2001.crt")
+
+	cert, err := x509gost.ParseCertificate(der)
+	if err != nil {
+		t.Fatalf("ParseCertificate: %v", err)
+	}
+
+	if !cert.CurveOID.Equal(x509gost.OIDParamCryptoProXchA) {
+		t.Fatalf("CurveOID = %v, want CryptoPro-XchA", cert.CurveOID)
+	}
+
+	if cert.GOSTAlgo != x509gost.AlgoR341001 || cert.SigGOSTAlgo != x509gost.AlgoR341001 {
+		t.Fatalf("expected GOST R 34.10-2001 key and signature, got %v and %v", cert.GOSTAlgo, cert.SigGOSTAlgo)
+	}
+
+	_, err = cert.Verify(x509gost.VerifyOptions{
+		GOSTRoots:   []*x509gost.Certificate{cert},
+		CurrentTime: time.Date(2010, 1, 1, 0, 0, 0, 0, time.UTC),
+	})
+	if err != nil {
+		t.Fatalf("Verify RFC 4491 self-signature: %v", err)
+	}
+}
+
 // TestVerify_GOST_ExternalFixture parses and verifies GOST-signed certificates
 // produced by an independent implementation (OpenSSL 3 + gost-engine 3.0.3, see
 // testdata/certs/generate.sh). Unlike the in-process self-signed certs, these

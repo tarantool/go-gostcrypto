@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Added
 
+- `gost3410curves.CurveByOID` and `x509gost` now recognize the CryptoPro-XchA
+  (`1.2.643.2.2.36.0`) and CryptoPro-XchB (`1.2.643.2.2.36.1`) key exchange
+  parameter sets from RFC 4357 (#6).
+
 ### Changed
 
 - `streebog` no longer builds its 1 MiB lookup table in `init()`. The table is
