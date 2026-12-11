@@ -1,0 +1,1 @@
+go-gostcrypto x509gost private key fixture
