@@ -12,6 +12,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `gost3410curves.CurveByOID` and `x509gost` now recognize the CryptoPro-XchA
   (`1.2.643.2.2.36.0`) and CryptoPro-XchB (`1.2.643.2.2.36.1`) key exchange
   parameter sets from RFC 4357 (#6).
+- `x509gost.PrivateKey`, a GOST R 34.10-2001 / 2012 (256 and 512 bits)
+  private key that implements `crypto.Signer`, and `x509gost.PublicKey`, its
+  public key. `ParsePKCS8PrivateKey` reads the PKCS#8 keys written by OpenSSL
+  with gost-engine, in the current and the older encodings of the scalar (the
+  CryptoPro masked format is rejected); `NewPrivateKey` builds a key from a
+  raw scalar. `Sign` takes the digest as the hash returns it and returns
+  `s||r`, the X.509 encoding; `VerifyDigest` checks such a signature, and
+  `Certificate.GOSTPublicKey` returns the key of a certificate, to check that a
+  private key matches it. Tested against keys and signatures of gost-engine
+  v3.0.3 for every supported parameter set (#11).
 
 ### Changed
 

@@ -47,7 +47,7 @@ gostcrypto/                  package gostcrypto — the public facade (clean-roo
   *.go                       stable []byte-in/[]byte-out API, delegates to the primitives
   streebog/ kuznyechik/ …    BSD clean-room primitives, each importable directly;
                              each has a README.md (overview) and DESIGN.md (detail)
-  x509gost/…                 GOST-signed X.509 parse/verify
+  x509gost/…                 GOST-signed X.509 parse/verify, GOST private keys
   internal/ct/               shared branch-free masking primitives for the constant-time paths
 ```
 
@@ -57,7 +57,8 @@ gostcrypto/                  package gostcrypto — the public facade (clean-roo
   own package with an idiomatic `cipher.Block` / `hash.Hash` API, importable directly.
 - **`x509gost`**: GOST X.509. `ParseCertificate` returns a `*Certificate`
   wrapping the stdlib cert plus GOST metadata; non-GOST DER passes through
-  unchanged.
+  unchanged. `ParsePKCS8PrivateKey` loads a GOST private key as a
+  `crypto.Signer`.
 
 ## Packages
 
@@ -89,7 +90,7 @@ code, under that package's `rfc/` directory.
 | [`keywrap`](keywrap/README.md) | CryptoPro KeyWrap + key diversification | [RFC 4357](keywrap/rfc/rfc4357.txt) §6 |
 | [`keg`](keg/README.md) | KEG — key export generation (TLS GOST KEX) | [RFC 9189](keg/rfc/rfc9189.txt); [R 1323565.1.020-2018](keg/rfc/R1323565.1.020-2018.pdf) |
 | [`kexp15`](kexp15/README.md) | KExp15 / KImp15 key export wrapping | [RFC 9189](kexp15/rfc/rfc9189.txt); [R 1323565.1.017-2018](kexp15/rfc/R1323565.1.017-2018.pdf) |
-| [`x509gost`](x509gost/README.md) | GOST-signed X.509 parse/verify | [RFC 9215](x509gost/rfc/rfc9215.txt), [RFC 4491](x509gost/rfc/rfc4491.txt) |
+| [`x509gost`](x509gost/README.md) | GOST-signed X.509 parse/verify, GOST private keys | [RFC 9215](x509gost/rfc/rfc9215.txt), [RFC 4491](x509gost/rfc/rfc4491.txt) |
 
 A byte-order trap that cuts across all of them: GOST serializes integers,
 keys, public-key coordinates, and signatures **little-endian** on the wire
