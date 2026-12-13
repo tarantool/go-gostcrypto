@@ -193,17 +193,9 @@ func signDigestOnCurve(c *gost3410curves.Curve, prvRaw, digest []byte, rnd io.Re
 			continue
 		}
 
-		// Deliberate LE-write / BE-read reversal: k is a full-width uniform
-		// draw in (0, q) which we serialize little-endian here, while
-		// gost3410sign.SignDigest reads its nonce argument big-endian (its
-		// documented, KAT-pinned contract). The effective nonce is therefore
-		// reverse(k) mod q. Reversing the bytes of a uniform full-width draw is
-		// a bijection (entropy-preserving), so the effective nonce is still
-		// uniform in (0, q): the signature is valid and unbiased. We keep the
-		// LE write rather than switch to BE because changing it would alter
-		// which nonce a given rnd stream produces (re-pinning seeded tests) for
-		// no behavioral gain.
-		kRaw := big2leFixed(k, c.PointSize())
+		// SignDigest reads the nonce big-endian. Reversing the bytes of a
+		// uniform draw in (0, q) before reducing modulo q can bias it.
+		kRaw := k.FillBytes(make([]byte, c.PointSize()))
 		sig := gost3410sign.SignDigest(c, prvRaw, digest, kRaw)
 
 		if sig != nil {
@@ -221,10 +213,7 @@ func SignDigestOnCurve(curve *Curve, prvRaw, digest []byte, rnd io.Reader) ([]by
 	return signDigestOnCurve(curve.inner, prvRaw, digest, rnd)
 }
 
-// big2leFixed serializes n as size little-endian bytes. This is the GOST
-// private-key encoding (LE per GOST R 34.10). Note it is NOT the encoding
-// gost3410sign.SignDigest expects for its nonce argument, which is read
-// big-endian; see the reversal note at the kRaw call site in signDigestOnCurve.
+// big2leFixed serializes a GOST private scalar as size little-endian bytes.
 func big2leFixed(n *big.Int, size int) []byte {
 	be := n.Bytes()
 	out := make([]byte, size)

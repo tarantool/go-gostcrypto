@@ -28,6 +28,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- `SignDigestOnCurve` and `R341012Sign` now preserve the sampled nonce.
+  Reversing its bytes before reduction modulo the curve order could bias
+  the distribution.
+
 ## [v0.1.0] - 2026-07-23
 
 First public release of go-gostcrypto: a pure-Go, BSD-2-Clause,
