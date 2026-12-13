@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [v0.2.0] - 2026-12-13
+
+This release fixes a bias in GOST signature nonce generation. It adds PKCS#8
+private key parsing, `crypto.Signer` support and the CryptoPro-XchA and
+CryptoPro-XchB parameter sets. Streebog now initializes on first use and hashes
+8 KiB inputs about seven times faster on an AMD EPYC 7R43.
+
+### Added
+
 - `gost3410curves.CurveByOID` and `x509gost` now recognize the CryptoPro-XchA
   (`1.2.643.2.2.36.0`) and CryptoPro-XchB (`1.2.643.2.2.36.1`) key exchange
   parameter sets from RFC 4357 (#6).
@@ -34,13 +47,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `streebog` hashes about 7 times faster: about 35 MB/s instead of 5 MB/s on
   8 KiB inputs, and 7 µs instead of 48 µs for a 64-byte one-shot `Sum256`, on
   an AMD EPYC 7R43. The lookup table shrank from 1 MiB to 16 KiB because
-  each 64-byte entry in the old table held at most one non-zero word.
+  each 64-byte entry in the old table held at most one non-zero word (#10).
 
-### Fixed
+### Security
 
 - `SignDigestOnCurve` and `R341012Sign` now preserve the sampled nonce.
-  Reversing its bytes before reduction modulo the curve order could bias
-  the distribution.
+  In v0.1.0, reversing its bytes before reduction modulo the curve order
+  biased the distribution for some parameter sets. Users of these signing
+  functions should upgrade to v0.2.0 (#13).
 
 ## [v0.1.0] - 2026-07-23
 
