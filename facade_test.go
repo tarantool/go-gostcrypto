@@ -441,6 +441,27 @@ func TestFacade_CurveByOID(t *testing.T) {
 	}
 }
 
+// RFC 7091 §7 fixes the nonce as well as the signature. A round trip alone
+// would also pass if the signer used a different nonce.
+func TestSignDigestOnCurve_RFC7091(t *testing.T) {
+	t.Parallel()
+
+	prv := fhex(t, "283bec9198ce191dee7e39491f96601bc1729ad39d35ed10beb99b78de9a927a")
+	digest := fhex(t, "2dfbc1b372d89a1188c09c52e0eec61fce52032ab1022e8e67ece6672b043ee5")
+	nonce := fhex(t, "77105c9b20bcd3122823c8cf6fcc7b956de33814e95b7fe64fed924594dceab3")
+	want := fhex(t, "01456c64ba4642a1653c235a98a60249bcd6d3f746b631df928014f6c5bf9c40"+
+		"41aa28d2f1ab148280cd9ed56feda41974053554a42767b83ad043fd39dc0493")
+
+	got, err := SignDigestOnCurve(GOST2001TestParamSetCurve(), prv, digest, bytes.NewReader(nonce))
+	if err != nil {
+		t.Fatalf("SignDigestOnCurve: %v", err)
+	}
+
+	if !bytes.Equal(got, want) {
+		t.Fatalf("signature = %x, want %x", got, want)
+	}
+}
+
 // TestFacade_R342001Verify exercises the 34.10-2001 verify wrapper end-to-end:
 // sign on CryptoPro-A, then R342001Verify must accept and reject a tamper.
 func TestFacade_R342001Verify(t *testing.T) {
